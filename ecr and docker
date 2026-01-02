@@ -1,0 +1,171 @@
+COMMANDS:
+apt install docker.io
+docker images
+docker ps(for conatiners)
+docker pull nginx (or any other image)
+docker pull nginx:version number(for particular version)
+docker run -d nginx(to run docker in container)
+docker stop containerid(to stop)
+docker rmi imagename (to remove image)
+docker rm container id(to remove)
+docker ps -a
+---
+----> to go into the container:
+   docker exec -it container-id /bin/bash
+---->into the container:
+pwd  --path
+env   --  environment
+cd~   --   home
+exit
+---
+to give name to uor container:
+          docker run -d my-nginx nginx
+ 
+docker run -d --name(customized name) (image name) ----> (to change the name)
+docker run -d -p(port1):(port2) {imagename} ----> (to map the port number)
+---
+     docker run -d --name my-app -p8080:80 httpd
+
+to access the data from the specific port number you need to allowed
+---
+
+
+sudo su
+apt-get update
+apt install docker.io
+apt install apache2
+docker run -d --name my-app -p8081:80 httpd
+docker images
+docker ps
+docker exec -it 02c754abf45b /bin/bash
+(give ur container id)
+---
+process for deploying an application:
+
+apt install docker.io
+docker images
+docker ps(for conatiners)
+docker pull nginx (or any other image)
+docker run -d --name my-app -p8081:80 httpd
+
+docker cp index.html 5b59abd7f32a:/usr/local/apache2/htdocs/
+
+    docker commit <container\_id> <new\_image\_name>:<tag>
+
+    docker tag <image_id> <docker_hub_username>/<repository_name>:<tag>
+
+    docker login -u <docker_hub_username>
+
+    docker push <docker_hub_username>/<repository_name>:<tag>
+---
+
+apache 2 is a lightweight container it does not have any system-d so no systemctl
+
+
+vim Dockerfile
+FROM ubuntu:22.04
+RUN apt -get update -y
+RUN apt -get install apache2 -y
+COPY . /var/www/html
+EXPOSE 80
+CMD ["apachectl","-D","FOREGROUND"]
+
+
+docker build -t web-app .
+
+docker run -d -p 80:80 --name web-app
+
+
+---
+inside dockerfile
+
+aggregation of docker commands
+
+FROM ubuntu/apache2:latest
+copy ./var/www/html
+EXPOSE 80
+docker build -t new-app .
+docker run -d -p 8081:80 newapp
+or
+---
+nginx
+
+FROM nginx:latest
+COPY . /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx","-g","daemon off;"]
+
+docker build -t app .
+docker run -d -p 8080:80 app
+---
+docker network ls -to see default network
+vm-->nodeapp --> mongodb->container
+application in vm
+and db in container
+
+docker network create mongo-net
+docker run -d --name mongo --network mongo-net -e MONGO_INITDB_ROOT_USERNAME=root -e MONGO_INITDB_ROOT_PASSWORD=example -p 27017:27017 mongo:latest
+
+environment:
+      **MONGO\_INITDB\_ROOT\_USERNAME: root**
+      \*\*MONGO\\\_INITDB\\\_ROOT\\\_PASSWORD: example\*\*
+
+
+
+
+docker run -d --name mongo-express --network mongo-net -e ME_CONFIG_MONGODB_ADMINUSERNAME=root -e ME_CONFIG_MONGODB_ADMINPASSWORD=example -e ME_CONFIG_MONGODB_SERVER=mongo -e ME_CONFIG_MONGODB_PORT=27017 -e ME_CONFIG_BASICAUTH_USERNAME=admin -e ME_CONFIG_BASICAUTH_PASSWORD=admin123 -p 8081:8081 mongo-express:latest
+curl http://localhost:8081/
+
+
+---
+
+copying to ecr :
+
+secretkey
+password
+
+
+apt install docker.io
+docker images
+docker ps(for conatiners)
+docker pull nginx (or any other image)
+docker run -d --name my-app -p8081:80 httpd
+docker commit my-app my-httpd-app:1.0
+
+sudo apt update
+sudo apt install -y unzip curl
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+aws --version
+aws configure
+
+iam role--user -- administrator access -configure
+
+push commands
+
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 605134454982.dkr.ecr.us-east-1.amazonaws.com
+docker tag my-httpd-app:1.0 605134454982.dkr.ecr.us-east-1.amazonaws.com/my-app:latest
+docker push 605134454982.dkr.ecr.us-east-1.amazonaws.com/my-app:latest
+
+
+pushing other image:
+docker run -d --name my-nginx-app -p 8082:80 nginx
+docker ps
+docker commit my-nginx-app my-nginx-custom:1.0
+docker images
+docker tag my-nginx-custom:1.0 605134454982.dkr.ecr.us-east-1.amazonaws.com/my-app:nginx-v1
+aws ecr get-login-password --region us-east-1 \
+| docker login --username AWS --password-stdin 605134454982.dkr.ecr.us-east-1.amazonaws.com
+docker push 605134454982.dkr.ecr.us-east-1.amazonaws.com/my-app:nginx-v1
+
+---
+
+mkdir node-app
+cd node-app
+apt install npm
+npm init -y
+npm install express mongoose body-parser cors
+nodeapp -public directory -index.html
+nodeapp-server.js
+cd/home/ubuntu/nodepp -node server.js
